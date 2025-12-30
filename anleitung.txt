@@ -1,0 +1,91 @@
+===============================================================
+ANLEITUNG: 2-WEGE-SYNCHRONISATION (NOTION <-> GOOGLE TASKS)
+===============================================================
+
+Diese Anleitung beschreibt die Einrichtung eines automatischen Abgleichs 
+zwischen einer Notion-Datenbank und einer Google Tasks Liste.
+
+FUNKTIONSWEISE:
+1. Neue Aufgaben in Notion -> werden in Google Tasks erstellt.
+2. Neue Aufgaben in Google -> werden in Notion erstellt.
+3. Status-Updates (Abhaken) -> werden in beide Richtungen synchronisiert.
+
+---------------------------------------------------------------
+SCHRITT 1: NOTION VORBEREITEN
+---------------------------------------------------------------
+
+1. Erstelle eine neue Datenbank (Tabelle) in Notion.
+2. Lege folgende Spalten (Eigenschaften) exakt so an:
+   - "Name" (Titel-Spalte)
+   - "Datum" (Datums-Spalte)
+   - "Status" (Checkbox oder Status-Feld)
+   - "Google Task ID" (Text-Spalte)
+
+3. Erstelle einen "Integrations-Token" (den Schlüssel für den Zugriff):
+   - Gehe auf: https://www.notion.so/my-integrations
+   - Klicke auf "+ New integration".
+   - Name: "Google Tasks Sync".
+   - Workspace: Deinen Workspace wählen.
+   - WICHTIG: Setze Häkchen bei "Read", "Update" und "Insert".
+   - Klicke "Submit" und kopiere den "Internal Integration Token" (beginnt mit secret_...).
+
+4. Verbinde die Integration mit deiner Datenbank:
+   - Öffne deine Datenbank-Seite in Notion.
+   - Klicke oben rechts auf die drei Punkte (...).
+   - Gehe zu "Verbindungen" (Connections) -> "Verbindung hinzufügen".
+   - Suche nach "Google Tasks Sync" und bestätige.
+
+5. Finde deine Database ID:
+   - Kopiere die URL deiner Datenbank.
+   - Die ID ist der lange Code zwischen dem letzten "/" und dem "?".
+   - Beispiel: notion.so/user/DIESE_ID_KOPIEREN?v=...
+
+---------------------------------------------------------------
+SCHRITT 2: GOOGLE APPS SCRIPT EINRICHTEN
+---------------------------------------------------------------
+
+1. Öffne https://script.google.com/
+2. Klicke auf "+ Neues Projekt".
+3. Aktiviere die Google Tasks API:
+   - Klicke links in der Leiste neben "Dienste" (Services) auf das Plus (+).
+   - Wähle "Google Tasks API" aus der Liste.
+   - Klicke auf "Hinzufügen". (Unten muss "Tasks" als Bezeichner stehen).
+
+---------------------------------------------------------------
+SCHRITT 3: DEN CODE EINFÜGEN (code.gs)
+---------------------------------------------------------------
+---------------------------------------------------------------
+SCHRITT 4: Dienst hinzufügen
+---------------------------------------------------------------
+1. Tippe auf das "+" neben "Dienste"
+2. Wähle "Google Tasks API" aus. 
+3. Kennzeichnung: "Tasks" (ist meist bereits voreingestellt)
+---------------------------------------------------------------
+SCHRITT 5: KONFIGURATION & TEST
+---------------------------------------------------------------
+
+1. Trage im Code oben bei "KONFIGURATION" deine Daten ein:
+   - NOTION_TOKEN
+   - DATABASE_ID
+   - TASK_LIST_NAME (z.B. "Projekte")
+
+2. Speichere das Skript (Diskette-Symbol).
+3. Wähle im Menü oben die Funktion "syncBothWays" aus.
+4. Klicke auf "Ausführen".
+   - Beim ersten Mal musst du Zugriff gewähren.
+5. Prüfe im "Ausführungsprotokoll" unten, ob Fehler auftreten.
+
+---------------------------------------------------------------
+SCHRITT 5: AUTOMATISIERUNG (TRIGGER)
+---------------------------------------------------------------
+
+1. Klicke im Script-Editor links auf das Uhr-Symbol ("Trigger").
+2. Klicke unten rechts auf "+ Trigger hinzufügen".
+3. Einstellungen:
+   - Auszuführende Funktion: syncBothWays
+   - Ereignisquelle: Zeitgesteuert
+   - Art des Auslösers: Minuten-Timer
+   - Intervall: Alle 5 Minuten
+4. Speichern.
+
+Fertig! Deine Aufgaben werden nun alle 5 Minuten synchronisiert.
